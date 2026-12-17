@@ -118,6 +118,7 @@ Authentication uses the configuration's provider credential model:
 
 | Provider | `--auth` behavior |
 | --- | --- |
+| 1Password | Authenticates the SDK with the configured service account token |
 | AWS | Creates the base boto3 session and checks STS identity |
 | Azure | Loads the selected credential and acquires an Azure Resource Manager token |
 | Cloudflare | Resolves credentials and validates SDK client construction; permissions are checked during discovery or execution |
@@ -125,15 +126,16 @@ Authentication uses the configuration's provider credential model:
 | GCP | Reports validation as deferred; credentials are built when runtime sessions are prepared |
 | GitHub | Resolves token or App settings without making an API request |
 | GitLab | Performs a live authenticated API request against the configured instance |
+| JFrog Artifactory | Resolves the access token and constructs the SDK client. Repository permissions are checked by tasks |
 | PagerDuty | Resolves the token and validates REST client construction without making an API request |
 
 Anvil caches equivalent authentication checks within the command and gives each
 target its own result. Use `--quiet` in CI to suppress validation output and
 rely on the exit code.
 
-`--include` narrows auth checks to matching provider target IDs. `--exclude` is
-valid only for discovery-based configurations. The two switches are mutually
-exclusive.
+`--include` and `--exclude` are mutually exclusive and follow the provider's
+[selection rules](selectors-and-regions.md). Authentication checks the
+configured credential context. It does not run inventory tasks.
 
 ## Run
 
@@ -218,8 +220,15 @@ run after successful targets; `run_on_failure: true` enables reports designed to
 handle failed target results. Target-level output filenames are prefixed with
 the configured target name, and collisions receive a numeric suffix.
 
-Built-in processors include a self-contained `html_report` and a
-`sarif_report` for `detect_` task results containing `sarif_findings`.
+Use `html_report` for a general report or select a dedicated processor for
+IAM user activity, inactive accounts, WAF coverage, and other audits.
+`sarif_report` converts `sarif_findings` into SARIF 2.1.0.
+[Processor catalog](built-in-components.md#built-in-processors)
+
+For reports that combine multiple configured targets, run the processor once
+against the completed results directory. For example, run `waf_dashboard`
+after both the AWS and Cloudflare inventory targets finish.
+[Publish reports with Hearth](hearth.md)
 
 ## Results
 

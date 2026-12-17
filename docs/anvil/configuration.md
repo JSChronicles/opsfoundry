@@ -54,7 +54,7 @@ during semantic validation.
 The `provider` block has three fields:
 
 - `name`: discovered provider component name
-- `mode`: provider-specific discovery or explicit-target mode
+- `mode`: required provider-specific execution and target resolution mode
 - `options`: provider-specific authentication and runtime options
 
 Use `anvil list --providers` to inspect installed providers and
@@ -62,6 +62,7 @@ Use `anvil list --providers` to inspect installed providers and
 
 | Provider | Modes | Execution targets |
 | --- | --- | --- |
+| 1Password | `account`, `vaults` | One account or one target per selected vault |
 | AWS | `organization`, `accounts` | AWS accounts |
 | Azure | `tenant`, `subscriptions` | Azure subscriptions |
 | Cloudflare | `accounts`, `zones` | Cloudflare accounts or zones |
@@ -69,6 +70,7 @@ Use `anvil list --providers` to inspect installed providers and
 | GCP | `projects`; `organization` is reserved | GCP projects |
 | GitHub | `organizations`, `repositories` | GitHub organizations or repositories |
 | GitLab | `groups`, `projects` | GitLab groups or projects |
+| JFrog Artifactory | `instance` | One configured Artifactory service URL |
 | PagerDuty | `account` | One PagerDuty account |
 
 Discovery modes resolve execution targets from the provider. Explicit modes use
@@ -188,14 +190,17 @@ GitHub also supports app authentication through `app_id` plus exactly one of
 `private_key_env` or `private_key_path`. A named `profile` cannot be combined
 with inline auth options.
 
-Reusable Cloudflare, Datadog, GitHub, GitLab, and PagerDuty settings live in
-provider-namespaced tables in `~/.anvil/config.toml`. See
-[provider profiles](provider-profiles.md) for named/default profiles,
-environment-variable references, multiple endpoints, and advanced examples.
+Anvil resolves optional provider profiles from `ANVIL_CONFIG`, then
+project TOML in the working directory, then `~/.anvil/anvil.toml`. Rename
+the former `~/.anvil/config.toml` or point `ANVIL_CONFIG` to it explicitly.
+See [provider profiles](provider-profiles.md) for precedence, supported
+providers, and named or default profiles.
 
 ## Selection
 
-`include` and `exclude` are mutually exclusive lists of provider target IDs.
+`include` and `exclude` are mutually exclusive lists of provider resource
+IDs or keys. A mode may use them to select execution targets or to limit
+resources within one execution target.
 They can also be supplied as mutually exclusive `--include` or `--exclude` CLI
 overrides.
 
@@ -203,7 +208,9 @@ overrides.
 - `exclude` removes IDs from providers that support discovery filtering. It is
   not valid for explicit AWS, Azure, or GitHub repository targets, and GitHub
   does not currently support exclusion in either mode.
-- Unknown discovered IDs produce a warning while valid targets continue.
+- Handling of unknown IDs depends on the provider. 1Password reports unknown
+  or inaccessible discovery exclusions as errors. Artifactory reports
+  unknown or inaccessible repository filter keys as errors.
 
 The meaning of an ID is provider-specific. See
 [selectors and regions](selectors-and-regions.md) for every provider mode,
@@ -215,7 +222,8 @@ AWS `management`/`payer` keywords, CLI narrowing, and identifier tips.
 
 - AWS uses enabled AWS Regions.
 - Azure and GCP use provider-discovered cloud locations.
-- Cloudflare, Datadog, GitHub, GitLab, and PagerDuty use `global`.
+- 1Password, Cloudflare, Datadog, GitHub, GitLab, JFrog Artifactory, and
+  PagerDuty use `global`.
 
 AWS, Azure, and GCP support provider-appropriate `all` and glob selectors. See
 [selectors and regions](selectors-and-regions.md) for exact mode support and

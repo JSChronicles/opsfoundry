@@ -12,6 +12,7 @@ nav = [
     { "Task Contract" = "anvil/task-contract.md" },
     { "Task Scopes" = "anvil/task-scopes.md" },
     { "Built-in Components" = "anvil/built-in-components.md" },
+    { "Hearth" = "anvil/hearth.md" },
     { "Configuration" = "anvil/configuration.md" },
     { "Providers" = "anvil/providers.md" },
     { "Provider Profiles" = "anvil/provider-profiles.md" },

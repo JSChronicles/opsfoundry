@@ -1,16 +1,25 @@
 # Provider Profiles
 
 Provider profiles keep reusable authentication and endpoint settings outside
-workflow YAML. They live in `~/.anvil/config.toml`; set `ANVIL_CONFIG` to use a
-different file.
+workflow YAML. Anvil searches these sources in order and uses the first match:
 
-Profiles are optional. Cloudflare, Datadog, GitHub, GitLab, and PagerDuty use
-this shared profile file. AWS uses boto3 profiles or its normal credential
+1. The file selected by `ANVIL_CONFIG`.
+2. `./pyproject.toml` containing `[tool.anvil.providers]` or a subtable.
+3. `./anvil.toml`.
+4. `./.anvil/anvil.toml`.
+5. `~/.anvil/anvil.toml`.
+
+Project paths are relative to the directory where you run Anvil. For an
+existing `~/.anvil/config.toml`, rename it to `~/.anvil/anvil.toml` or set
+`ANVIL_CONFIG` to its original path.
+
+Profiles are optional for 1Password, Cloudflare, Datadog, GitHub, GitLab,
+JFrog Artifactory, and PagerDuty. AWS uses boto3 profiles or its normal credential
 chain, Azure uses explicit service-principal settings or
 `DefaultAzureCredential`, and GCP uses a credentials file or application-default
 credentials.
 
-Profiles are namespaced by provider and profile name:
+Standalone TOML profiles use provider and profile names as table keys:
 
 ```toml
 [providers.cloudflare.security]
@@ -24,6 +33,10 @@ api_url = "https://api.github.com"
 token_env = "GITLAB_TOKEN"
 url = "https://gitlab.example.com"
 ```
+
+In a project's `pyproject.toml`, prefix the same tables with `tool.anvil`.
+For example, `[providers.github.work]` becomes
+`[tool.anvil.providers.github.work]`.
 
 Profile fields should reference environment-variable names or provider-native
 credential locations. Do not store tokens, keys, or client secrets in this
@@ -56,7 +69,7 @@ provider:
 If no `default` table exists, Anvil leaves profile fields unset and the provider
 uses its normal environment variables, SDK credential chain, workload identity,
 or other provider-native fallback where supported. Anvil does not require
-`~/.anvil/config.toml` to exist.
+`~/.anvil/anvil.toml` to exist.
 
 A named profile cannot be mixed with inline profile fields such as
 `token_env`, `api_url`, `site`, or `url`. Provider-specific selectors that are
@@ -169,6 +182,23 @@ provider:
     profile: europe
 # ...
 ```
+
+## 1Password and Artifactory Profiles
+
+Use profiles to share 1Password service account credentials or an Artifactory
+service URL and token reference across targets:
+
+```toml
+[providers.1password.readonly]
+token_env = "OP_READONLY_SERVICE_ACCOUNT_TOKEN"
+
+[providers.jfrog-artifactory.production]
+url = "https://example.jfrog.io/artifactory"
+token_env = "JFROG_PRODUCTION_TOKEN"
+```
+
+Set `provider.options.profile` to `readonly` or `production` for the
+matching provider. Keep vault IDs and repository keys in the target YAML.
 
 ## PagerDuty: Regional API Endpoints
 

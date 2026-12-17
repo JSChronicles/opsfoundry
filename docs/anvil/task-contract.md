@@ -101,8 +101,10 @@ The `session` interface is provider-specific:
   subscription ID, and location.
 - GCP tasks receive a GCP session containing credentials, project ID, quota
   project, and region.
-- Cloudflare, Datadog, GitHub, GitLab, and PagerDuty tasks receive
-  provider-owned global session/client contexts for their resolved targets.
+- 1Password, Cloudflare, Datadog, GitHub, GitLab, JFrog Artifactory, and
+  PagerDuty tasks receive provider-owned global sessions for their resolved
+  targets. The 1Password account and Artifactory instance sessions also carry
+  resource selections when the target defines filters.
 
 Universal tasks should avoid assuming a provider SDK unless they branch on
 `provider`. Provider-specific tasks should validate the execution target type

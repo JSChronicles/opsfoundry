@@ -129,8 +129,7 @@ from anvil.task_errors import TaskExecutionError
 
 
 raise TaskExecutionError(
-    "Mutation partially failed",
-    partial_result={"attachments": detached_attachments},
+    "Mutation partially failed", partial_result={"attachments": detached_attachments}
 )
 ```
 
@@ -161,7 +160,7 @@ consumers to validate both the expected container shape and the selected value
 types.
 
 See the complete
-[configured-target cleanup workflow](https://github.com/JSChronicles/anvil/blob/main/examples/33-aws-config-cleanup-workflow.yaml)
+[configured-target cleanup workflow](https://github.com/JSChronicles/anvil/blob/main/examples/37-aws-config-cleanup-workflow.yaml)
 for fan-out, fan-in, recovery data, and `run_on_failure` reporting.
 
 ## Workflow Checklist

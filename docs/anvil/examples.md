@@ -10,10 +10,11 @@ contains schema v2 configurations for every built-in provider.
 - [Include and exclude](https://github.com/JSChronicles/anvil/blob/main/examples/03-aws-include-exclude.yaml)
 - [Advanced multi-region audit](https://github.com/JSChronicles/anvil/blob/main/examples/04-aws-advanced.yaml)
 
-AWS support is included in the base install.
+Install the AWS SDK with `pip install "anvil[aws]"`, or use
+`uv sync --extra aws` in an Anvil source checkout.
 
 For dependency result sharing, recovery, and configured-target fan-in, see the
-[AWS Config cleanup workflow](https://github.com/JSChronicles/anvil/blob/main/examples/33-aws-config-cleanup-workflow.yaml).
+[AWS Config cleanup workflow](https://github.com/JSChronicles/anvil/blob/main/examples/37-aws-config-cleanup-workflow.yaml).
 
 ## Azure
 
@@ -88,6 +89,80 @@ Install the GitLab client with `pip install "anvil[gitlab]"`, or use
 
 Install the PagerDuty client with `pip install "anvil[pagerduty]"`, or use
 `uv sync --extra pagerduty` in an Anvil source checkout.
+
+## 1Password
+
+Install `anvil[1password]` or use `uv sync --extra 1password` in a source
+checkout that includes the provider. Set `OP_SERVICE_ACCOUNT_TOKEN` and
+replace the placeholder IDs with values from your account.
+
+```yaml
+schema_version: 2
+targets:
+  - name: vault-inventory
+    provider:
+      name: 1password
+      mode: account
+    include: [YOUR_VAULT_ID]
+    dry_run: true
+    tasks:
+      - name: list_vault
+      - name: list_item
+        metadata:
+          categories: [Login]
+          tags: [production]
+      - name: detect_stale_item
+        metadata:
+          max_age_days: 90
+      - name: archive_item
+        metadata:
+          items: [YOUR_ITEM_ID]
+```
+
+Use `list_vault` in an unfiltered `account` target to find vault IDs and
+`list_item` to find item IDs. In this example, `archive_item` validates the
+item ID and previews the archive. Use `mode: vaults` for separate item
+inventory results per vault. [1Password modes and credentials](providers.md#1password)
+
+## JFrog Artifactory
+
+Install `anvil[jfrog-artifactory]` or use `uv sync --extra jfrog-artifactory`
+in a source checkout that includes the provider. Set `JFROG_ACCESS_TOKEN`
+and use repository keys and build names from your instance.
+
+```yaml
+schema_version: 2
+targets:
+  - name: artifactory-inventory
+    provider:
+      name: jfrog-artifactory
+      mode: instance
+      options:
+        url: https://example.jfrog.io/artifactory
+    include: [libs-release-local]
+    tasks:
+      - name: list_repository
+      - name: list_artifact
+        metadata:
+          path_prefix: org/example
+          max_results: 100
+      - name: list_build
+        metadata:
+          builds: [release-build]
+      - name: list_permission
+        metadata:
+          repositories: [libs-release-local]
+```
+
+The Artifactory tasks in this example are read-only. Build names and
+repository keys select different resources. [Artifactory mode and credentials](providers.md#jfrog-artifactory)
+
+## Audits and reports
+
+- [Cross-cloud audit reports](https://github.com/JSChronicles/anvil/blob/main/examples/36-cross-cloud-audit-reports.yaml) collects AWS inventory and Cloudflare rulesets for IAM, domain billing, Storage Lens, Identity Center, and WAF reports.
+- [Inactive AWS accounts](https://github.com/JSChronicles/anvil/blob/main/examples/38-aws-inactive-account-report.yaml) combines account context, spend, and resource signals.
+- [AWS governance](https://github.com/JSChronicles/anvil/blob/main/examples/40-aws-governance.yaml) shows IAM user activity reporting and separate dry-run cleanup examples.
+- [Hearth practice site and setup](hearth.md) shows how to share Anvil's HTML reports on GitHub Pages.
 
 ## GitHub Actions
 

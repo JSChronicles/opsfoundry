@@ -61,6 +61,8 @@ and the CLI.
 
 | Provider mode | Configured target resolves to |
 | --- | --- |
+| 1Password `account` | one configured account with optional vault filters |
+| 1Password `vaults` | one target per discovered or explicitly selected vault |
 | AWS `organization` | discovered AWS accounts |
 | AWS `accounts` | explicitly selected AWS accounts |
 | Azure `tenant` | discovered Azure subscriptions |
@@ -74,6 +76,7 @@ and the CLI.
 | GitHub `repositories` | selected `owner/repository` targets |
 | GitLab `groups` | discovered or explicitly selected groups |
 | GitLab `projects` | discovered or explicitly selected projects |
+| JFrog Artifactory `instance` | one configured Artifactory service URL with optional repository filters |
 | PagerDuty `account` | one configured account |
 
 Provider-specific IDs and display names are normalized into the runtime fields
@@ -87,7 +90,8 @@ Anvil uses `region` as the common runtime name for a provider location:
 
 - AWS discovers enabled regions and resolves explicit values, `all`, or globs.
 - Azure and GCP resolve configured cloud locations.
-- Cloudflare, Datadog, GitHub, GitLab, and PagerDuty use `global`.
+- 1Password, Cloudflare, Datadog, GitHub, GitLab, JFrog Artifactory, and
+  PagerDuty use `global`.
 
 Region-scoped tasks run once per execution-target/location pair. Target-scoped
 tasks declare `TASK_SCOPE = "target"` and run once per entity with the first
@@ -150,6 +154,8 @@ unsuccessful dependency settles.
 
 Providers own authentication, discovery, and session construction:
 
+- 1Password uses a service account token and creates an account or vault
+  session. Account sessions can carry a selected set of vaults.
 - AWS uses boto3 profiles or the normal AWS credential chain, optionally
   assumes a role into selected accounts, and creates region-scoped sessions.
 - Azure uses explicit service-principal settings or `DefaultAzureCredential`
@@ -162,6 +168,8 @@ Providers own authentication, discovery, and session construction:
 - GitHub uses tokens, app credentials, profiles, or supported local credential
   fallbacks and creates owner/repository client contexts.
 - GitLab uses private-token or OAuth authentication for group/project clients.
+- JFrog Artifactory uses an access token and creates one instance session
+  with the configured repository filters.
 - PagerDuty uses token or bearer authentication for one account context.
 
 `anvil validate --auth` exercises the provider's access check without running

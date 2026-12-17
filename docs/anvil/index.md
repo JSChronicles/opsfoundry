@@ -9,9 +9,9 @@ across cloud and service target fleets.
 
 Describe the work in YAML, keep task logic in plain Python modules, and let the
 engine handle authentication, target discovery, dependency ordering, bounded
-concurrency, and structured results. AWS, Azure, Cloudflare, Datadog, GCP,
-GitHub, GitLab, and PagerDuty providers ship with Anvil, and extension packages
-can add providers, tasks, and processors.
+concurrency, and structured results. Anvil ships providers for 1Password,
+AWS, Azure, Cloudflare, Datadog, GCP, GitHub, GitLab, JFrog Artifactory, and
+PagerDuty. Extension packages can add providers, tasks, and processors.
 
 ## Why Anvil?
 
@@ -24,7 +24,7 @@ reporting.
 
 - Declarative orchestration with reusable YAML configuration.
 - Provider-aware targets for cloud accounts, subscriptions, projects,
-  organizations, repositories, zones, groups, and SaaS accounts.
+  organizations, repositories, zones, groups, vaults, and SaaS accounts.
 - Explicit bounded concurrency for configured targets, resolved execution
   targets, and regions or locations.
 - Shared provider discovery, authentication, and session reuse during a run.
@@ -35,7 +35,7 @@ reporting.
 
 ## Installation
 
-Anvil 0.36.1 requires Python 3.14. The base package includes AWS support:
+Anvil supports Python 3.14 and 3.15. Install the base CLI with:
 
 ```console
 pip install anvil
@@ -44,14 +44,21 @@ pip install anvil
 Install the SDK extras needed by the configured providers:
 
 ```console
+pip install "anvil[1password]"
+pip install "anvil[aws]"
 pip install "anvil[azure]"
 pip install "anvil[cloudflare]"
 pip install "anvil[datadog]"
 pip install "anvil[gcp]"
 pip install "anvil[github]"
 pip install "anvil[gitlab]"
+pip install "anvil[jfrog-artifactory]"
 pip install "anvil[pagerduty]"
 ```
+
+Use an Anvil release or source checkout that includes the provider you need.
+In a source checkout, run `uv sync --extra 1password` or
+`uv sync --extra jfrog-artifactory` for the matching SDK.
 
 Install all optional provider dependencies at once with:
 
@@ -76,7 +83,7 @@ The official multi-platform image includes every first-party provider
 dependency and uses the regular Anvil CLI:
 
 ```console
-docker run --rm ghcr.io/jschronicles/anvil:0.36.1 --version
+docker run --rm ghcr.io/jschronicles/anvil:latest --version
 ```
 
 Mount the working directory when configuration and results need to cross the
@@ -90,6 +97,13 @@ Create a dedicated task repository with the
 [foundry-anvil-template](https://github.com/JSChronicles/foundry-anvil-template).
 The template provides a ready project layout for custom tasks, YAML examples,
 validation, and CI outside of the main Anvil repository.
+
+## Publish audit reports with Hearth
+
+Anvil tasks collect audit data, and processors turn the results into HTML
+reports. Hearth is the template's opt-in GitHub Pages workflow. It runs the
+configured audits and publishes an index where your team can browse reports and
+see when each was refreshed. [Hearth setup and practice site](hearth.md)
 
 ## Next
 

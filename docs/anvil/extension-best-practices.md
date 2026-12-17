@@ -18,6 +18,13 @@ package roots; each public module or immediate provider child is one component.
 Keeping these boundaries narrow makes validation, installation, and failure
 handling easier to reason about.
 
+Every new provider needs at least one explicit `provider.mode`. Use the
+service's terminology and define what each configured target resolves to
+before writing tasks. For each mode, document whether `include` and
+`exclude` select execution targets or narrow resources inside a target.
+The [Anvil task builder skill](https://github.com/JSChronicles/anvil/tree/main/.agents/skills/anvil-task-builder)
+covers mode design and filter testing.
+
 ## Package Layout
 
 A distribution can expose any combination of component packages:
@@ -106,8 +113,16 @@ Provider tasks use the same signature but may rely on the selected provider's
 session. Validate provider and target assumptions before API calls:
 
 ```python
-def run(*, provider: str, execution_target_type: str, session, dry_run: bool,
-        metadata: dict[str, object], actions, **kwargs) -> dict[str, object]:
+def run(
+    *,
+    provider: str,
+    execution_target_type: str,
+    session,
+    dry_run: bool,
+    metadata: dict[str, object],
+    actions,
+    **kwargs,
+) -> dict[str, object]:
     """List resources from the current ExampleCloud project."""
 
     if provider != "examplecloud" or execution_target_type != "project":
@@ -147,10 +162,7 @@ from anvil.processor_loader import ProcessorRunContext
 
 
 def run(
-    *,
-    context: ProcessorRunContext,
-    output: str | None,
-    metadata: dict[str, object],
+    *, context: ProcessorRunContext, output: str | None, metadata: dict[str, object]
 ) -> dict[str, object]:
     """Write a custom report from completed Anvil results."""
 

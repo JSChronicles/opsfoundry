@@ -96,6 +96,7 @@ skipped.
 
 | Provider | Supported task scopes |
 | --- | --- |
+| 1Password | `region`, `target` |
 | AWS | `region`, `target`, `configured_target` |
 | Azure | `region`, `target` |
 | Cloudflare | `region`, `target` |
@@ -103,6 +104,7 @@ skipped.
 | GCP | `region`, `target` |
 | GitHub | `region`, `target` |
 | GitLab | `region`, `target` |
+| JFrog Artifactory | `region`, `target` |
 | PagerDuty | `region`, `target` |
 
 Providers advertise their supported scopes. `anvil validate --tasks` rejects an

@@ -8,21 +8,26 @@ Install only the SDK extras required by your workflows:
 
 ```console
 pip install anvil
+pip install "anvil[1password]"
+pip install "anvil[aws]"
 pip install "anvil[azure]"
 pip install "anvil[cloudflare]"
 pip install "anvil[datadog]"
 pip install "anvil[gcp]"
 pip install "anvil[github]"
 pip install "anvil[gitlab]"
+pip install "anvil[jfrog-artifactory]"
 pip install "anvil[pagerduty]"
 ```
 
-AWS support is included in the base installation.
+Use a release or source checkout that includes the provider. The base
+installation includes the CLI. `anvil[all]` installs every provider SDK.
 
 ## At a Glance
 
 | Provider | Modes | Default location | Target filtering |
 | --- | --- | --- | --- |
+| 1Password | `account`, `vaults` | `global` | Vault IDs. `account` keeps one result and `vaults` creates one result per selected vault |
 | AWS | `organization`, `accounts` | `us-east-1` | Discovery include/exclude or explicit account IDs |
 | Azure | `tenant`, `subscriptions` | `eastus` | Discovery include/exclude or explicit subscription IDs |
 | Cloudflare | `accounts`, `zones` | `global` | Discovery include/exclude or explicit IDs |
@@ -30,6 +35,7 @@ AWS support is included in the base installation.
 | GCP | `projects`; `organization` reserved | `us-central1` | Project discovery or explicit project IDs |
 | GitHub | `organizations`, `repositories` | `global` | Explicit include required |
 | GitLab | `groups`, `projects` | `global` | Discovery include/exclude or explicit IDs/paths |
+| JFrog Artifactory | `instance` | `global` | Repository keys within one Artifactory instance |
 | PagerDuty | `account` | `global` | None; one account per target |
 
 See [selectors and regions](selectors-and-regions.md) for complete filtering,
@@ -47,6 +53,7 @@ request at this phase:
 
 | Provider | Authentication validation |
 | --- | --- |
+| 1Password | Authenticates the SDK with the service account token |
 | AWS | Live STS identity check |
 | Azure | Live Azure Resource Manager token acquisition |
 | Cloudflare | Credential resolution and client construction; permissions deferred |
@@ -54,10 +61,41 @@ request at this phase:
 | GCP | Deferred until runtime session construction |
 | GitHub | Token or App setting resolution; no API request |
 | GitLab | Live authenticated API request |
+| JFrog Artifactory | Token resolution and SDK client construction. Permissions are checked by tasks |
 | PagerDuty | Token resolution and client construction; no API request |
 
 Discovery and task execution can still reveal resource-level permission gaps
 after an authentication check succeeds.
+
+## 1Password
+
+Set `OP_SERVICE_ACCOUNT_TOKEN` to a 1Password service account token. Set
+`provider.options.token_env` to use a different environment variable, or
+select a [provider profile](provider-profiles.md). Both modes use `global`.
+
+```yaml
+provider:
+  name: 1password
+  mode: account
+  options:
+    token_env: OP_SERVICE_ACCOUNT_TOKEN
+include:
+  - YOUR_VAULT_ID
+tasks:
+  - name: list_vault
+  - name: list_item
+```
+
+- `account` produces one execution result. `list_vault` lists visible vaults
+  when the target has no filter. `list_item` and `detect_stale_item` require
+  `metadata.vaults` without a target filter. When a filter is present, task
+  metadata can narrow the allowed vault IDs.
+- `vaults` produces one execution result per selected vault. Use `include`
+  for exact IDs, `exclude` to skip discovered vaults, or omit both to discover
+  all vaults visible to the token. Item tasks use the current vault.
+
+Use `list_vault` in `account` mode to look up IDs. Give the service account
+read access to the selected vaults and write access when archiving.
 
 ## AWS
 
@@ -218,6 +256,34 @@ regions:
 `token_env` is required directly or through a profile. `auth_type` accepts
 `private` or `oauth`, and `ca_cert_path` supports private certificate
 authorities. GitLab targets use only `global`.
+
+## JFrog Artifactory
+
+Use `instance` for one configured Artifactory service URL at `global`.
+Set `JFROG_ACCESS_TOKEN` to an Artifactory access token. The `url` option
+requires the HTTPS Artifactory service URL. `token_env` and `url` can be
+set inline or through a [provider profile](provider-profiles.md).
+
+```yaml
+provider:
+  name: jfrog-artifactory
+  mode: instance
+  options:
+    url: https://example.jfrog.io/artifactory
+    token_env: JFROG_ACCESS_TOKEN
+exclude:
+  - libs-snapshot-local
+tasks:
+  - name: list_repository
+```
+
+Target-level `include` and `exclude` use exact repository keys. Without a
+filter, inventory tasks can use every visible repository. They report
+unknown or inaccessible filter keys as errors. `list_artifact` and
+`list_permission` also accept `metadata.repositories` to narrow that
+selection. `list_build` uses build names because build-info has its own
+resource boundary. Give the token access to the repositories, build-info,
+or Access permission targets required by each task.
 
 ## PagerDuty
 

@@ -25,6 +25,24 @@ provider's catalog.
 Universal tasks use the provider-neutral task contract and can run with any
 provider that supports their declared scope.
 
+## 1Password Tasks
+
+All four tasks use `target` scope. In `account` mode, `list_vault` and
+item tasks honor the target's vault filters. `metadata.vaults` can narrow
+the vaults for item tasks in account mode. Without a target filter, item
+tasks in account mode require `metadata.vaults`. In `vaults` mode, item
+tasks use the current vault.
+
+| Task | Target and metadata |
+| --- | --- |
+| `list_vault` | Account mode. Return visible vault IDs and titles. |
+| `list_item` | List active item summaries. Optional `items` and `titles` match exact values, `categories` matches any category case-insensitively, and `tags` requires all listed tags. Items must match every supplied filter. |
+| `detect_stale_item` | Return SARIF-compatible findings for active items whose last-modified age exceeds `max_age_days` (default 90). Optional `categories` and `tags` use the same matching as `list_item`. |
+| `archive_item` | Archive explicit IDs in `items`. Select exactly one vault per invocation. Dry run validates IDs and previews writes. Items already archived are skipped. |
+
+Item inventory returns summary metadata such as category, tags, and timestamps.
+The stale-item check uses the item's modification date as a review signal.
+
 ## AWS Tasks
 
 | Task | Scope | Purpose and important metadata |
@@ -37,6 +55,16 @@ provider that supports their declared scope.
 | `get_aws_sso_inline_policies` | `configured_target` | Collect IAM Identity Center permission-set inline policies; optional `identity_center_region` |
 | `get_organization_structure` | `configured_target` | Collect OUs, accounts, SCPs, and Control Tower controls from the management account |
 | `list_lambdas_by_runtime` | `region` | List Lambda functions matching required `runtimes` |
+| `list_iam_user` | `target` | Inventory IAM users, console access, access keys, and inactivity; optional `users` and `inactive_days` (default 60) |
+| `list_route53_domain` | `target` | Inventory Route 53 domain registrations and their latest recorded billing prices |
+| `list_sso_permission_assignment` | `configured_target` | Inventory IAM Identity Center permission-set assignments across active accounts; use the Identity Center region |
+| `list_storage_lens_usage` | `configured_target` | Aggregate the latest S3 Storage Lens exports by account; configure the export bucket and organization prefixes |
+| `list_waf_cloudfront_resource` | `target` | Inventory CloudFront distributions, their origins, and associated web ACLs |
+| `list_waf_regional_resource` | `region` | Inventory public regional resources and their AWS WAF associations |
+| `disable_old_access_key` | `target` | Review or disable aged IAM access keys; honors dry run |
+| `remove_default_vpc` | `region` | Review or remove unused default VPCs and their default components; honors dry run |
+| `remove_lambda_version` | `region` | Review old Lambda versions and affected aliases; honors dry run |
+| `remove_unused_assigned_permission_set` | `configured_target` | Review or deprovision unused Identity Center permission sets in selected accounts; honors dry run |
 | `remove_cloudformation_stack` | `target` | Remove exact stacks selected per account with optional retention of stuck resources; honors dry run |
 | `remove_iam_role` | `target` | Remove required IAM `roles` after cleaning attached resources; honors dry run |
 | `remove_iam_user` | `target` | Remove required IAM `users` after cleaning their attached resources; honors dry run |
@@ -60,6 +88,8 @@ tasks must not use the default region scope.
 | `list_account_member` | Account | List members; optional `members` and `max_results` |
 | `list_zone` | Account | List visible zones; optional `max_results` |
 | `list_dns_record` | Zone | List DNS records; optional `max_results` |
+| `list_account_waf_ruleset` | Account | List account-level managed and custom firewall rulesets |
+| `list_zone_waf_ruleset` | Zone | List zone-level managed and custom firewall rulesets |
 | `remove_account_member` | Account | Remove required `members`; honors dry run and preserves partial failure results |
 
 ## Datadog Tasks
@@ -106,6 +136,19 @@ Organization membership tasks require organization targets.
 | `list_member` | List group or project members; optional `members` and `max_results` |
 | `remove_member` | Remove required member IDs from a group or project; honors dry run |
 
+## JFrog Artifactory Tasks
+
+All four tasks use `target` scope in `instance` mode. Repository-level task
+filters can narrow the instance's `include` or `exclude` selection.
+For the tasks with `max_results`, the default is 1,000 returned entries.
+
+| Task | Purpose and metadata |
+| --- | --- |
+| `list_repository` | List visible repository keys, types, and package types using the target filters. |
+| `list_artifact` | List file metadata through AQL. Optional `repositories`, repository-relative folder `path_prefix`, and `max_results`. |
+| `list_build` | List build-info names and last run start times. Optional `builds` and `max_results`. Repository filters are independent of build-info. |
+| `list_permission` | List matching repository permission targets, path patterns, and user/group grants. Optional `repositories`, `permissions`, and `max_results`. |
+
 ## PagerDuty Tasks
 
 | Task | Purpose and important metadata |
@@ -118,12 +161,20 @@ Organization membership tasks require organization targets.
 
 ## Built-in Processors
 
-| Processor | Use |
+| Processor | Uses |
 | --- | --- |
-| `html_report` | Produce a self-contained human-readable report from completed results |
-| `sarif_report` | Produce SARIF 2.1.0 from `detect_` task payloads containing `sarif_findings` |
+| `html_report` | General-purpose HTML report from completed results |
+| `sarif_report` | SARIF 2.1.0 from task results containing `sarif_findings` |
+| `inactive_account_html_report` | Account status from `inactive_account_report` results |
+| `non_org_cloudtrail_html_report` | Non-organization CloudTrail inventory and cleanup results |
+| `iam_users_report` | IAM activity, console access, and key age from `list_iam_user` |
+| `r53_domain_billing_report` | Domain registrations, renewal settings, and billing from `list_route53_domain` |
+| `s3_storage_report` | Storage Lens usage by organization and account from `list_storage_lens_usage` |
+| `sso_permissions_report` | IAM Identity Center Permissions Explorer from `list_sso_permission_assignment` |
+| `waf_dashboard` | Coverage across AWS WAF and Cloudflare using AWS resource inventory, Cloudflare zones, DNS, and WAF rulesets from the same run |
 
-Processors can run from target `post_run` configuration or against an existing
-run with `anvil results --results-dir ... --processor ...`. See the
-[CLI reference](cli.md#processors) and
-[extension best practices](extension-best-practices.md#build-a-processor).
+Run a processor against a completed results directory with
+`anvil results --results-dir ... --processor ...`. For target-local reports,
+configure `post_run` on the target. See the [CLI reference](cli.md#processors),
+[extension best practices](extension-best-practices.md#build-a-processor), and
+[Hearth publishing guide](hearth.md).

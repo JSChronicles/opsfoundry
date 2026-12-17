@@ -3,7 +3,8 @@
 Anvil separates **target selection** from **location selection**:
 
 - `include` and `exclude` select provider resources such as accounts, projects,
-  repositories, zones, or groups.
+  repositories, zones, groups, or vaults. A mode can apply these filters
+  within a single execution target or resolve a separate target for each match.
 - `regions` selects the provider locations where compatible tasks run.
 
 They use different rules. Region values may support glob patterns; target IDs
@@ -16,6 +17,8 @@ provider mode:
 
 | Provider mode | Selection behavior |
 | --- | --- |
+| 1Password `account` | Optional vault IDs filter vault and item tasks inside one account result |
+| 1Password `vaults` | Omit both to discover visible vaults, use `include` for exact vault IDs, or `exclude` from discovery. Run once per selected vault |
 | AWS `organization` | Optional `include` or `exclude` of discovered account IDs |
 | AWS `accounts` | `include` is required; `exclude` is not allowed |
 | Azure `tenant` | Optional `include` or `exclude` of discovered subscriptions |
@@ -25,6 +28,7 @@ provider mode:
 | GCP `projects` | Omit `include` to discover projects; discovery supports `exclude`; explicit `include` does not |
 | GitHub `organizations`, `repositories` | `include` is required; `exclude` is not allowed |
 | GitLab `groups`, `projects` | Omit both to discover, use `include` for exact IDs or paths, or `exclude` from discovery |
+| JFrog Artifactory `instance` | Optional exact repository keys filter repository inventory, artifacts, and permissions within one instance |
 | PagerDuty `account` | Target filtering is not supported; configure one target per account |
 
 Use strings for identifiers that are numeric or may have leading zeros:
@@ -82,8 +86,8 @@ regions:
   - us-west-2
 ```
 
-Cloudflare, Datadog, GitHub, GitLab, and PagerDuty use the provider-neutral
-location `global`:
+1Password, Cloudflare, Datadog, GitHub, GitLab, JFrog Artifactory, and
+PagerDuty use the provider-neutral location `global`:
 
 ```yaml
 regions:
