@@ -9,17 +9,7 @@ from pathlib import Path
 
 TASKS = {"noop", "count_vpc", "get_aws_inline_policies"}
 MODES = {"rust", "python", "mixed"}
-SIMULATED = {
-    "v0.40.0",
-    "v0.41.0",
-    "v0.41.1",
-    "v0.42.0",
-    "v0.43.0",
-    "v0.44.0",
-    "v0.44.1",
-    "v0.45.0",
-}
-LEGACY = SIMULATED | {
+LEGACY = {
     "v0.30.0",
     "v0.30.1",
     "v0.31.0",
@@ -40,6 +30,14 @@ LEGACY = SIMULATED | {
     "v0.38.1",
     "v0.39.0",
     "v0.39.1",
+    "v0.40.0",
+    "v0.41.0",
+    "v0.41.1",
+    "v0.42.0",
+    "v0.43.0",
+    "v0.44.0",
+    "v0.44.1",
+    "v0.45.0",
 }
 ARCHIVE = Path(__file__).resolve().parents[1] / "benchmarks" / "python"
 
@@ -84,16 +82,21 @@ def collect(directory: Path) -> list[dict]:
     return records
 
 
-def validate_simulator(path: Path) -> None:
+def validate_local(path: Path) -> None:
     rows = json.loads(path.read_text(encoding="utf-8"))
-    versions = sorted(SIMULATED, key=lambda v: tuple(map(int, v[1:].split("."))))
+    versions = sorted(LEGACY, key=lambda v: tuple(map(int, v[1:].split("."))))
     for row, version in zip(rows, versions, strict=True):
-        if row.pop("source", None) != "simulator" or not valid(row, version):
-            raise ValueError(f"Invalid simulator measurement for {version}")
+        if (
+            row.pop("source", None) != "local-aws"
+            or not valid(row, version)
+            or not METRICS <= row.keys()
+        ):
+            raise ValueError(f"Invalid workstation measurement for {version}")
 
 
 if __name__ == "__main__":
-    validate_simulator(ARCHIVE.parents[1] / "docs/anvil/benchmarks/simulator.json")
+    dashboard = ARCHIVE.parents[1] / "docs/anvil/benchmarks"
+    validate_local(dashboard / "local-aws.json")
     history = collect(ARCHIVE)
     current = collect(Path(sys.argv[1]))
     if any(row["version"] not in LEGACY for row in history):

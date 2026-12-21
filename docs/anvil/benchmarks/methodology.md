@@ -17,23 +17,23 @@ The benchmark measures the CLI and its worker processes. It excludes the monitor
 - **Wall time** includes waiting for network requests. **CPU time** adds user and system CPU seconds across the process tree.
 - **Average CPU utilization** divides CPU time by wall time for each run. One fully occupied core is 100%. Several active cores can exceed 100%.
 - **Peak memory** is the largest observed sum of resident set sizes (RSS) in MiB. **Average memory** weights each sample by elapsed time. Sampling roughly every 25 ms can miss short spikes and summing RSS can count shared pages more than once.
-- Ubuntu uses operating system CPU accounting for exited processes and workers they waited for. Windows simulator CPU totals use the last observed CPU time per process, so they can miss work between samples.
+- Ubuntu uses operating system CPU accounting for exited processes and workers they waited for. Windows CPU totals use the last observed CPU time per process, so they can miss work between samples.
 
 ## Execution modes
 
 Python uses the Python scheduler and tasks. Rust uses the native scheduler and tasks. Rust + Python uses the Rust AWS provider and Python workers. Benchmark-only aliases select the existing Python implementations.
 
-For live AWS measurements, all modes use one AWS account and one Ubuntu runner. For each workload the runner warms up each mode once, rotates execution order and takes the median of five timed runs per mode. It discards the comparison if task results change, regions are missing or the wrong engine runs.
+For GitHub runner measurements, all modes use one AWS account and one Ubuntu runner. For each workload the runner warms up each mode once, rotates execution order and takes the median of five timed runs per mode. It discards the comparison if task results change, regions are missing or the wrong engine runs.
 
 ## Historical Python releases
 
 The backfill replays 28 tagged releases from v0.30.0 through v0.45.0, including all patch releases. Each uses Python 3.14, its own locked dependencies and the original Python CLI. The live backfill reflects AWS conditions on the measurement date. Later releases use the native CLI even when selecting the Python engine, so startup costs can change at that transition.
 
-## Local simulator
+## Local machine with live AWS
 
-This view covers eight versions from v0.40.0 through v0.45.0. It measures the released Python CLI on Windows x64 with Python 3.14.3 and each tag's locked AWS dependencies. A loopback HTTP server answers signed AWS SDK calls using fixture credentials. The simulator returns 18 VPC pages across 17 regions and one inline policy each for a user, group and role. The noop workload exercises session setup without regional service requests.
+The 28 Python releases from v0.30.0 through v0.45.0 ran sequentially in two batches, with a break after v0.36.1, on Windows x64 with Python 3.14.3. Each invocation assumes a role in the dedicated benchmark account with a session policy limited to EC2 VPC and IAM inventory reads. The five metrics include authentication and network waits where applicable. One warm-up precedes five timed runs per task.
 
-Each version runs sequentially, with a separate process per invocation, one discarded warm-up and five timed samples per task. The median includes CLI startup and file writes. Network latency, actual AWS inventory and GitHub runner performance are outside this measurement. Small changes can reflect local machine load. Simulator results are excluded from live regression warnings.
+Compare releases within a single environment. Hardware, background load, credentials and network paths differ between a workstation and a GitHub runner. Only GitHub measurements feed the release regression checks.
 
 ## Reading the chart
 

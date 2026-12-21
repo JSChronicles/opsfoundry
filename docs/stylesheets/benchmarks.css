@@ -40,7 +40,10 @@
   .md-typeset .aws-bench table:not([class]) :is(th,td) { padding: .4rem .15rem; min-width: 0; font-size: .64rem; }
 }
 
-.aws-bench .sources { display: flex; gap: .25rem; }
+.aws-bench .sources { display: flex; flex-wrap: wrap; gap: .25rem; }
+@media (max-width: 650px) {
+  .aws-bench .sources { flex-direction: column; }
+}
 .aws-bench .sources button {
   border-radius: .35rem;
   border: 1px solid var(--line);

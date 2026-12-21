@@ -13,16 +13,7 @@
 
 On the Anvil main branch, manually run **Historical AWS benchmarks**. Download the `aws-python-history` artifact after all 28 versions from v0.30.0 through v0.45.0 pass. Extract the versioned JSON files into `benchmarks/python/` in Ops Foundry and review the resulting change. The site build combines those files with current Anvil history. It rejects duplicate releases.
 
-## Refresh the local simulator
-
-From the Anvil repository with the tagged commits available, use a fresh output directory for each full run. These commands use fixture credentials and a local HTTP server.
-
-```sh
-python -m benchmarks.backfill prepare build/legacy-bench
-uv run --no-project --python 3.14 --with psutil==7.2.2 python -m benchmarks.simulate build/legacy-bench
-```
-
-To resume an interrupted run, repeat only the second command. Copy the completed `build/legacy-bench/simulator.json` into `docs/anvil/benchmarks/` in Ops Foundry. Keep the [methodology](methodology.md) and dashboard environment label in sync with the machine used.
+The [GitHub runner backfill](https://github.com/JSChronicles/anvil/actions/runs/50728180484) covers all 28 releases. The workstation series covers the same 28 releases from v0.30.0 through v0.45.0. Store its aggregate records in `docs/anvil/benchmarks/local-aws.json` with the `local-aws` source marker. Keep local results out of `benchmarks/python/`.
 
 ## Run the offline checks
 

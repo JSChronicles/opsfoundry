@@ -36,9 +36,9 @@ Zensical site. The Pages job reads only public measurements from
 `JSChronicles/anvil` on `main`. It validates them with
 `scripts/benchmark_history.py` before building. The tracked `history.json`
 is empty for offline previews. The build merges live AWS measurements from
-Anvil with Python-only backfill files in `benchmarks/python/`. Local timings
-live separately in `docs/anvil/benchmarks/simulator.json`. See the
-[benchmark instructions](docs/anvil/benchmarks/running.md) to refresh either view.
+Anvil with Python-only backfill files in `benchmarks/python/`. Workstation measurements live in
+`docs/anvil/benchmarks/local-aws.json`. See the
+[benchmark instructions](docs/anvil/benchmarks/running.md) to refresh the dashboard.
 
 Anvil sends the `anvil_benchmarks_updated` repository dispatch after recording
 a release. The downstream GitHub App needs Contents write access to this

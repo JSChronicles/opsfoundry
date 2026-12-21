@@ -1,0 +1,62 @@
+{
+  "version": "v0.33.3",
+  "sha": "cb4000ce97f21538544b620fd64ca6f75ffec09e",
+  "date": "2026-12-21",
+  "regions": 17,
+  "repeats": 5,
+  "seconds": {
+    "noop": {
+      "python": 0.567972
+    },
+    "count_vpc": {
+      "python": 10.064665
+    },
+    "get_aws_inline_policies": {
+      "python": 0.866066
+    }
+  },
+  "cpu_seconds": {
+    "noop": {
+      "python": 0.51564
+    },
+    "count_vpc": {
+      "python": 3.055754
+    },
+    "get_aws_inline_policies": {
+      "python": 0.590728
+    }
+  },
+  "cpu_percent": {
+    "noop": {
+      "python": 90.786245
+    },
+    "count_vpc": {
+      "python": 30.474824
+    },
+    "get_aws_inline_policies": {
+      "python": 68.208211
+    }
+  },
+  "peak_rss_mib": {
+    "noop": {
+      "python": 69.03125
+    },
+    "count_vpc": {
+      "python": 250.414062
+    },
+    "get_aws_inline_policies": {
+      "python": 79.453125
+    }
+  },
+  "avg_rss_mib": {
+    "noop": {
+      "python": 48.136386
+    },
+    "count_vpc": {
+      "python": 177.36651
+    },
+    "get_aws_inline_policies": {
+      "python": 58.840851
+    }
+  }
+}

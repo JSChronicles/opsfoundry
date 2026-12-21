@@ -3,7 +3,7 @@ site_name = "Ops Foundry"
 site_url = "https://opsfoundry.dev/"
 site_description = "Documentation hub for Anvil, Foundry, Forge, guides, and related templates."
 extra_css = ["stylesheets/extra.css", "stylesheets/benchmarks.css"]
-extra_javascript = ["javascripts/benchmarks.js?v=2"]
+extra_javascript = ["javascripts/benchmarks.js?v=4"]
 nav = [
   { "Home" = "index.md" },
   { "Anvil" = [

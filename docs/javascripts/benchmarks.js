@@ -25,7 +25,7 @@
     function draw(rows) {
       const metric = $("#metric");
       const [unit, decimals, note] = metrics[metric.value];
-      const fmt = n => n == null ? "\u2014" : n.toFixed(decimals) + unit;
+      const fmt = n => n == null ? "N/A" : n.toFixed(decimals) + unit;
       const times = r => r[metric.value]?.[$("#task").value] ?? {};
       $("#metric-title").textContent = metric.selectedOptions[0].textContent + " (" + unit.trim() + ")";
       $("#metric-note").textContent = note;
@@ -84,14 +84,22 @@
     async function load(button) {
       observer?.disconnect();
       active = button;
-      const simulation = button.dataset.file === "simulator.json";
+      const source = {
+        "history.json": {
+          label: "Ubuntu on a GitHub-hosted runner. Measurements include AWS requests.",
+          empty: "Waiting for the first GitHub run. Select Local machine for live AWS measurements."
+        },
+        "local-aws.json": {
+          id: "local-aws",
+          label: "Windows with Python 3.14.3. The workstation connects to AWS over its local network.",
+          empty: "No local AWS measurements yet."
+        }
+      }[button.dataset.file];
       for (const option of sources) option.setAttribute("aria-pressed", String(option === active));
       $("#report").hidden = true;
       $("#empty").hidden = false;
       $("#empty").textContent = "Loading benchmark history…";
-      $("#context").textContent = simulation
-        ? "Local simulator · Windows · Python 3.14.3. Real CLI timings with simulated AWS responses. Compare only within this view."
-        : "Live AWS · Ubuntu GitHub runner. Only verified release measurements appear here.";
+      $("#context").textContent = source.label;
       const download = $("#report a");
       download.href = button.dataset.file;
       try {
@@ -100,12 +108,10 @@
         const rows = await response.json();
         if (active !== button || !root.isConnected) return;
         if (!rows.length) {
-          $("#empty").textContent = simulation
-            ? "No local timings yet."
-            : "Waiting for the first live AWS measurement. Select Local simulator to explore earlier Python releases.";
+          $("#empty").textContent = source.empty;
           return;
         }
-        if (rows.some(row => simulation ? row.source !== "simulator" : "source" in row))
+        if (rows.some(row => row.source !== source.id))
           throw new Error("Mismatched measurement source");
         $("#empty").hidden = true;
         $("#report").hidden = false;
