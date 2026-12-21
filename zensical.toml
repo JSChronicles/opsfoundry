@@ -2,7 +2,8 @@
 site_name = "Ops Foundry"
 site_url = "https://opsfoundry.dev/"
 site_description = "Documentation hub for Anvil, Foundry, Forge, guides, and related templates."
-extra_css = ["stylesheets/extra.css"]
+extra_css = ["stylesheets/extra.css", "stylesheets/benchmarks.css"]
+extra_javascript = ["javascripts/benchmarks.js"]
 nav = [
   { "Home" = "index.md" },
   { "Anvil" = [
@@ -20,6 +21,11 @@ nav = [
     { "Task Workflows" = "anvil/task-workflows.md" },
     { "Extension Best Practices" = "anvil/extension-best-practices.md" },
     { "Examples" = "anvil/examples.md" },
+    { "Benchmarks" = [
+      { "Performance dashboard" = "anvil/benchmarks/index.md" },
+      { "Methodology" = "anvil/benchmarks/methodology.md" },
+      { "Running benchmarks" = "anvil/benchmarks/running.md" },
+    ] },
   ] },
   { "Coding Best Practices" = "coding-best-practices/index.md" },
   { "Guides and notes" = [

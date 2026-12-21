@@ -29,6 +29,30 @@ The local site will be available at <http://127.0.0.1:8000/>.
 This repository deploys with GitHub Actions. GitHub Pages should be configured
 with **Source: GitHub Actions** and the custom domain `opsfoundry.dev`.
 
+## Anvil performance dashboard
+
+[Anvil benchmarks](https://opsfoundry.dev/anvil/benchmarks/) is part of the
+Zensical site. The Pages job reads only public measurements from
+`JSChronicles/anvil` on `main`. It validates them with
+`scripts/benchmark_history.py` before building. The tracked `history.json`
+is an empty list for offline previews. Keep release data in Anvil.
+
+Anvil sends the `anvil_benchmarks_updated` repository dispatch after recording
+a release. The downstream GitHub App needs Contents write access to this
+repository for dispatch. To refresh without a new release, run **Deploy
+GitHub Pages** on main. No AWS credentials are needed here.
+
+To preview a sibling checkout's measurements without modifying the tracked
+placeholder, run these commands from the Ops Foundry repository root.
+
+```sh
+uv run zensical build --strict
+uv run python scripts/benchmark_history.py ../anvil/benchmarks/data site/anvil/benchmarks/history.json
+uv run python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Open <http://127.0.0.1:8000/anvil/benchmarks/>.
+
 ## License
 
 This repository uses a license split by material type:

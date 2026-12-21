@@ -13,6 +13,8 @@ concurrency, and structured results. Anvil ships providers for 1Password,
 AWS, Azure, Cloudflare, Datadog, GCP, GitHub, GitLab, JFrog Artifactory, and
 PagerDuty. Extension packages can add providers, tasks, and processors.
 
+[Compare AWS performance across releases](benchmarks/index.md)
+
 ## Why Anvil?
 
 Anvil is built for teams that need repeatable workflows to run consistently

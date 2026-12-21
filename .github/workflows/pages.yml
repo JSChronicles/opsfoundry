@@ -5,6 +5,8 @@ on:
     branches:
       - main
   workflow_dispatch:
+  repository_dispatch:
+    types: [anvil_benchmarks_updated]
 
 permissions:
   contents: read
@@ -25,6 +27,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch public Anvil release measurements
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: JSChronicles/anvil
+          ref: main
+          path: .anvil-history
+          sparse-checkout: benchmarks/data
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
@@ -42,11 +56,14 @@ jobs:
       - name: Install locked documentation dependencies
         run: uv sync --locked
 
+      - name: Prepare benchmark history
+        run: python scripts/benchmark_history.py .anvil-history/benchmarks/data docs/anvil/benchmarks/history.json
+
       - name: Build documentation
         run: uv run zensical build --strict
 
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v5.0.0
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: site
 
