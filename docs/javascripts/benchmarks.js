@@ -95,7 +95,7 @@
       const download = $("#report a");
       download.href = button.dataset.file;
       try {
-        const response = await fetch(download.href);
+        const response = await fetch(download.href, {cache: "no-cache"});
         if (!response.ok) throw new Error("History unavailable");
         const rows = await response.json();
         if (active !== button || !root.isConnected) return;
@@ -116,7 +116,7 @@
           if ($("#metric").selectedOptions[0].disabled) $("#metric").value = "seconds";
           draw(visible);
         };
-        $("#metric").onchange = render;
+        $("#metric").oninput = $("#metric").onchange = render;
         $("#task").onchange = $("#range").onchange = render;
         observer = new ResizeObserver(render);
         observer.observe(plot);
