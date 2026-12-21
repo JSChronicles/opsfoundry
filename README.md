@@ -35,7 +35,10 @@ with **Source: GitHub Actions** and the custom domain `opsfoundry.dev`.
 Zensical site. The Pages job reads only public measurements from
 `JSChronicles/anvil` on `main`. It validates them with
 `scripts/benchmark_history.py` before building. The tracked `history.json`
-is an empty list for offline previews. Keep release data in Anvil.
+is empty for offline previews. The build merges live AWS measurements from
+Anvil with Python-only backfill files in `benchmarks/python/`. Local timings
+live separately in `docs/anvil/benchmarks/simulator.json`. See the
+[benchmark instructions](docs/anvil/benchmarks/running.md) to refresh either view.
 
 Anvil sends the `anvil_benchmarks_updated` repository dispatch after recording
 a release. The downstream GitHub App needs Contents write access to this

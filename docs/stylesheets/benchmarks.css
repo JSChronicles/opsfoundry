@@ -30,11 +30,27 @@
 .aws-bench .panel { margin-bottom: 1rem; }
 .aws-bench svg { display: block; width: 100%; height: 255px; }
 .aws-bench .records { overflow-x: auto; margin-top: .5rem; }
+.aws-bench .records .md-typeset__table { display: block; width: 100%; }
 .md-typeset .aws-bench table:not([class]) { display: table; width: 100%; }
 .md-typeset .aws-bench :is(th,td):not(:first-child) { text-align: right; }
 @media (max-width: 650px) {
   .aws-bench #stats { grid-template-columns: 1fr; }
   .aws-bench article { flex-direction: row; align-items: center; }
   .aws-bench article strong { font-size: .88rem; }
-  .md-typeset .aws-bench table:not([class]) :is(th,td) { padding: .4rem .15rem; min-width: 0; font-size: .58rem; }
+  .md-typeset .aws-bench table:not([class]) :is(th,td) { padding: .4rem .15rem; min-width: 0; font-size: .64rem; }
 }
+
+.aws-bench .sources { display: flex; gap: .25rem; }
+.aws-bench .sources button {
+  border-radius: .35rem;
+  border: 1px solid var(--line);
+  padding: .4rem .7rem;
+  font-size: .74rem;
+  cursor: pointer;
+}
+.aws-bench .sources button[aria-pressed="true"] {
+  background: var(--ops-accent);
+  color: var(--ops-bg);
+  border-color: var(--ops-accent);
+}
+.aws-bench #context { font-size: .72rem; color: var(--muted); }

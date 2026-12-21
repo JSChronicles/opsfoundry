@@ -8,7 +8,7 @@
     if (!root) return;
     const $ = selector => root.querySelector(selector);
     const modes = {python: "Python", rust: "Rust", mixed: "Rust + Python"};
-    const fmt = n => n.toFixed(3) + "s";
+    const fmt = n => n == null ? "—" : n.toFixed(3) + "s";
     const plot = $("#plot");
     function node(tag, text, parent) {
       const e = document.createElement(tag);
@@ -19,7 +19,7 @@
     function draw(rows) {
       const times = r => r.seconds[$("#task").value];
       const last = rows.at(-1);
-      $("#latest").textContent = last.version + " · " + last.date;
+      $("#latest").textContent = last.version + " · Measured " + last.date;
       $("#stats").replaceChildren();
       plot.replaceChildren();
       const w = plot.clientWidth, max = Math.max(...rows.flatMap(r => Object.values(times(r)))) * 1.08;
@@ -46,10 +46,12 @@
         const card = node("article","",$("#stats"));
         node("b",label,card).style.color = color;
         node("strong",fmt(t),card);
-        const delta = rows.length>1 ? 100*(t/times(rows.at(-2))[mode]-1) : null;
-        node("small",delta === null ? "Baseline" : (delta>0?"+":"")+delta.toFixed(1)+"% vs prior",card);
-        svg("polyline",{points: rows.map((r,i)=>x(i)+","+y(times(r)[mode])).join(" "),fill:"none",stroke:color,"stroke-width":2.5});
-        rows.forEach((r,i)=>svg("circle",{cx:x(i),cy:y(times(r)[mode]),r:3.5,fill:color}));
+        const previous = rows.length > 1 && times(rows.at(-2))[mode];
+        const delta = previous && t != null ? 100 * (t / previous - 1) : null;
+        node("small",t == null ? "Not available" : delta === null ? "Baseline" : (delta>0?"+":"")+delta.toFixed(1)+"% vs prior",card);
+        const points = rows.flatMap((r,i) => times(r)[mode] == null ? [] : [[x(i),y(times(r)[mode])]]);
+        if (points.length > 1) svg("polyline",{points: points.join(" "),fill:"none",stroke:color,"stroke-width":2.5});
+        points.forEach(([cx,cy]) => svg("circle",{cx,cy,r:3.5,fill:color}));
       }
       function show(r) {
         $("#detail").textContent = r.version+"  ·  "+Object.keys(modes).map(m=>modes[m]+" "+fmt(times(r)[m])).join("  /  ");
@@ -66,22 +68,50 @@
         for (const m of Object.keys(modes)) node("td",fmt(times(r)[m]),tr);
       }
     }
-    fetch($("#report a").href).then(response => response.json()).then(rows => {
-      if (!root.isConnected) return;
-      if (!rows.length) {
-        $("#empty").textContent = "Waiting for the first verified release. Python, Rust and Rust + Python timings will appear here after a successful AWS benchmark.";
-        return;
+    const sources = root.querySelectorAll("[data-file]");
+    let active;
+    async function load(button) {
+      observer?.disconnect();
+      active = button;
+      const simulation = button.dataset.file === "simulator.json";
+      for (const option of sources) option.setAttribute("aria-pressed", String(option === active));
+      $("#report").hidden = true;
+      $("#empty").hidden = false;
+      $("#empty").textContent = "Loading benchmark history…";
+      $("#context").textContent = simulation
+        ? "Local simulator · Windows · Python 3.14.3. Real CLI timings with simulated AWS responses. Compare only within this view."
+        : "Live AWS · Ubuntu GitHub runner. Only verified release measurements appear here.";
+      const download = $("#report a");
+      download.href = button.dataset.file;
+      try {
+        const response = await fetch(download.href);
+        if (!response.ok) throw new Error("History unavailable");
+        const rows = await response.json();
+        if (active !== button || !root.isConnected) return;
+        if (!rows.length) {
+          $("#empty").textContent = simulation
+            ? "No local timings yet."
+            : "Waiting for the first live AWS measurement. Select Local simulator to explore earlier Python releases.";
+          return;
+        }
+        if (rows.some(row => simulation ? row.source !== "simulator" : "source" in row))
+          throw new Error("Mismatched measurement source");
+        $("#empty").hidden = true;
+        $("#report").hidden = false;
+        const render = () => draw(rows.slice(-Number($("#range").value)));
+        $("#task").onchange = $("#range").onchange = render;
+        observer = new ResizeObserver(render);
+        observer.observe(plot);
+        render();
+      } catch {
+        if (active !== button) return;
+        $("#report").hidden = true;
+        $("#empty").hidden = false;
+        $("#empty").textContent = "Benchmark history could not be loaded.";
       }
-      $("#empty").hidden = true;
-      $("#report").hidden = false;
-      const render = () => draw(rows.slice(-Number($("#range").value)));
-      $("#task").onchange = $("#range").onchange = render;
-      observer = new ResizeObserver(render);
-      observer.observe(plot);
-      render();
-    }).catch(()=> { $("#report").hidden = true; $("#empty").hidden = false; $("#empty").textContent = "Benchmark history could not be loaded."; });
-
-
+    }
+    for (const button of sources) button.onclick = () => load(button);
+    load(sources[0]);
   }
 
   if (typeof document$ !== "undefined") document$.subscribe(mount);

@@ -9,6 +9,17 @@ from pathlib import Path
 
 TASKS = {"noop", "count_vpc", "get_aws_inline_policies"}
 MODES = {"rust", "python", "mixed"}
+LEGACY = {
+    "v0.40.0",
+    "v0.41.0",
+    "v0.41.1",
+    "v0.42.0",
+    "v0.43.0",
+    "v0.44.0",
+    "v0.44.1",
+    "v0.45.0",
+}
+ARCHIVE = Path(__file__).resolve().parents[1] / "benchmarks" / "python"
 
 
 def valid(record: dict, version: str) -> bool:
@@ -22,7 +33,7 @@ def valid(record: dict, version: str) -> bool:
         and record["repeats"] == 5
         and set(record["seconds"]) == TASKS
         and all(
-            set(row) == MODES
+            set(row) == ({"python"} if version in LEGACY else MODES)
             and all(
                 type(t) in (float, int) and math.isfinite(t) and t > 0
                 for t in row.values()
@@ -41,11 +52,27 @@ def collect(directory: Path) -> list[dict]:
         if not valid(record, file.stem):
             raise ValueError(f"Invalid benchmark record: {file.name}")
         records.append(record)
-    return sorted(records, key=lambda r: tuple(map(int, r["version"][1:].split("."))))
+    return records
+
+
+def validate_simulator(path: Path) -> None:
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    versions = sorted(LEGACY, key=lambda v: tuple(map(int, v[1:].split("."))))
+    for row, version in zip(rows, versions, strict=True):
+        if row.pop("source", None) != "simulator" or not valid(row, version):
+            raise ValueError(f"Invalid simulator measurement for {version}")
 
 
 if __name__ == "__main__":
-    history = collect(Path(sys.argv[1]))
+    validate_simulator(ARCHIVE.parents[1] / "docs/anvil/benchmarks/simulator.json")
+    history = collect(ARCHIVE)
+    current = collect(Path(sys.argv[1]))
+    if any(row["version"] not in LEGACY for row in history):
+        raise ValueError("Only pre-Rust measurements belong in the local archive")
+    if {row["version"] for row in current} & {row["version"] for row in history}:
+        raise ValueError("Duplicate release across benchmark sources")
+    history.extend(current)
+    history.sort(key=lambda row: tuple(map(int, row["version"][1:].split("."))))
     output = Path(sys.argv[2])
     output.write_text(json.dumps(history) + "\n", encoding="utf-8")
     print(f"Prepared {len(history)} benchmark releases")
