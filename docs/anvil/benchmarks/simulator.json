@@ -7,13 +7,57 @@
     "repeats": 5,
     "seconds": {
       "noop": {
-        "python": 1.494575
+        "python": 2.395984
       },
       "count_vpc": {
-        "python": 7.126952
+        "python": 13.284236
       },
       "get_aws_inline_policies": {
-        "python": 1.892002
+        "python": 2.83981
+      }
+    },
+    "cpu_seconds": {
+      "noop": {
+        "python": 1.515625
+      },
+      "count_vpc": {
+        "python": 10.359375
+      },
+      "get_aws_inline_policies": {
+        "python": 1.875
+      }
+    },
+    "cpu_percent": {
+      "noop": {
+        "python": 66.319373
+      },
+      "count_vpc": {
+        "python": 75.764062
+      },
+      "get_aws_inline_policies": {
+        "python": 66.403868
+      }
+    },
+    "peak_rss_mib": {
+      "noop": {
+        "python": 74.03125
+      },
+      "count_vpc": {
+        "python": 319.921875
+      },
+      "get_aws_inline_policies": {
+        "python": 83.140625
+      }
+    },
+    "avg_rss_mib": {
+      "noop": {
+        "python": 50.173029
+      },
+      "count_vpc": {
+        "python": 180.845976
+      },
+      "get_aws_inline_policies": {
+        "python": 56.022694
       }
     },
     "source": "simulator"
@@ -26,13 +70,57 @@
     "repeats": 5,
     "seconds": {
       "noop": {
-        "python": 1.499998
+        "python": 1.982645
       },
       "count_vpc": {
-        "python": 10.768795
+        "python": 20.358496
       },
       "get_aws_inline_policies": {
-        "python": 2.069847
+        "python": 3.604613
+      }
+    },
+    "cpu_seconds": {
+      "noop": {
+        "python": 1.546875
+      },
+      "count_vpc": {
+        "python": 15.78125
+      },
+      "get_aws_inline_policies": {
+        "python": 2.609375
+      }
+    },
+    "cpu_percent": {
+      "noop": {
+        "python": 80.305722
+      },
+      "count_vpc": {
+        "python": 76.085725
+      },
+      "get_aws_inline_policies": {
+        "python": 72.389873
+      }
+    },
+    "peak_rss_mib": {
+      "noop": {
+        "python": 74.125
+      },
+      "count_vpc": {
+        "python": 336.195312
+      },
+      "get_aws_inline_policies": {
+        "python": 83.167969
+      }
+    },
+    "avg_rss_mib": {
+      "noop": {
+        "python": 51.664139
+      },
+      "count_vpc": {
+        "python": 195.125291
+      },
+      "get_aws_inline_policies": {
+        "python": 59.914447
       }
     },
     "source": "simulator"
@@ -45,13 +133,57 @@
     "repeats": 5,
     "seconds": {
       "noop": {
-        "python": 1.495827
+        "python": 2.834269
       },
       "count_vpc": {
-        "python": 10.858239
+        "python": 12.484209
       },
       "get_aws_inline_policies": {
-        "python": 2.023557
+        "python": 2.420136
+      }
+    },
+    "cpu_seconds": {
+      "noop": {
+        "python": 1.9375
+      },
+      "count_vpc": {
+        "python": 11.625
+      },
+      "get_aws_inline_policies": {
+        "python": 1.96875
+      }
+    },
+    "cpu_percent": {
+      "noop": {
+        "python": 68.359771
+      },
+      "count_vpc": {
+        "python": 92.116366
+      },
+      "get_aws_inline_policies": {
+        "python": 80.057491
+      }
+    },
+    "peak_rss_mib": {
+      "noop": {
+        "python": 73.1875
+      },
+      "count_vpc": {
+        "python": 438.03125
+      },
+      "get_aws_inline_policies": {
+        "python": 83.636719
+      }
+    },
+    "avg_rss_mib": {
+      "noop": {
+        "python": 51.709686
+      },
+      "count_vpc": {
+        "python": 242.858919
+      },
+      "get_aws_inline_policies": {
+        "python": 59.503657
       }
     },
     "source": "simulator"
@@ -64,13 +196,57 @@
     "repeats": 5,
     "seconds": {
       "noop": {
-        "python": 1.463003
+        "python": 1.885357
       },
       "count_vpc": {
-        "python": 10.345669
+        "python": 13.854338
       },
       "get_aws_inline_policies": {
-        "python": 1.561916
+        "python": 3.143866
+      }
+    },
+    "cpu_seconds": {
+      "noop": {
+        "python": 1.484375
+      },
+      "count_vpc": {
+        "python": 12.546875
+      },
+      "get_aws_inline_policies": {
+        "python": 2.484375
+      }
+    },
+    "cpu_percent": {
+      "noop": {
+        "python": 77.297598
+      },
+      "count_vpc": {
+        "python": 90.418411
+      },
+      "get_aws_inline_policies": {
+        "python": 79.971236
+      }
+    },
+    "peak_rss_mib": {
+      "noop": {
+        "python": 73.148438
+      },
+      "count_vpc": {
+        "python": 438.988281
+      },
+      "get_aws_inline_policies": {
+        "python": 83.011719
+      }
+    },
+    "avg_rss_mib": {
+      "noop": {
+        "python": 51.337356
+      },
+      "count_vpc": {
+        "python": 245.903052
+      },
+      "get_aws_inline_policies": {
+        "python": 60.090478
       }
     },
     "source": "simulator"
@@ -83,13 +259,57 @@
     "repeats": 5,
     "seconds": {
       "noop": {
-        "python": 1.16031
+        "python": 2.296611
       },
       "count_vpc": {
-        "python": 7.879706
+        "python": 19.133881
       },
       "get_aws_inline_policies": {
-        "python": 1.546501
+        "python": 3.493458
+      }
+    },
+    "cpu_seconds": {
+      "noop": {
+        "python": 1.71875
+      },
+      "count_vpc": {
+        "python": 15.53125
+      },
+      "get_aws_inline_policies": {
+        "python": 2.578125
+      }
+    },
+    "cpu_percent": {
+      "noop": {
+        "python": 73.477836
+      },
+      "count_vpc": {
+        "python": 81.371849
+      },
+      "get_aws_inline_policies": {
+        "python": 73.798663
+      }
+    },
+    "peak_rss_mib": {
+      "noop": {
+        "python": 73.019531
+      },
+      "count_vpc": {
+        "python": 437.925781
+      },
+      "get_aws_inline_policies": {
+        "python": 83.269531
+      }
+    },
+    "avg_rss_mib": {
+      "noop": {
+        "python": 51.701818
+      },
+      "count_vpc": {
+        "python": 245.21986
+      },
+      "get_aws_inline_policies": {
+        "python": 60.26889
       }
     },
     "source": "simulator"
@@ -102,13 +322,57 @@
     "repeats": 5,
     "seconds": {
       "noop": {
-        "python": 1.135089
+        "python": 2.671699
       },
       "count_vpc": {
-        "python": 7.23062
+        "python": 18.956415
       },
       "get_aws_inline_policies": {
-        "python": 1.451661
+        "python": 3.419122
+      }
+    },
+    "cpu_seconds": {
+      "noop": {
+        "python": 1.828125
+      },
+      "count_vpc": {
+        "python": 15.53125
+      },
+      "get_aws_inline_policies": {
+        "python": 2.546875
+      }
+    },
+    "cpu_percent": {
+      "noop": {
+        "python": 68.42557
+      },
+      "count_vpc": {
+        "python": 80.898569
+      },
+      "get_aws_inline_policies": {
+        "python": 72.661208
+      }
+    },
+    "peak_rss_mib": {
+      "noop": {
+        "python": 73.171875
+      },
+      "count_vpc": {
+        "python": 440.335938
+      },
+      "get_aws_inline_policies": {
+        "python": 83.585938
+      }
+    },
+    "avg_rss_mib": {
+      "noop": {
+        "python": 52.304249
+      },
+      "count_vpc": {
+        "python": 244.230932
+      },
+      "get_aws_inline_policies": {
+        "python": 60.409596
       }
     },
     "source": "simulator"
@@ -121,13 +385,57 @@
     "repeats": 5,
     "seconds": {
       "noop": {
-        "python": 1.104399
+        "python": 2.579232
       },
       "count_vpc": {
-        "python": 1.758359
+        "python": 3.947282
       },
       "get_aws_inline_policies": {
-        "python": 1.483976
+        "python": 3.57329
+      }
+    },
+    "cpu_seconds": {
+      "noop": {
+        "python": 1.84375
+      },
+      "count_vpc": {
+        "python": 2.8125
+      },
+      "get_aws_inline_policies": {
+        "python": 2.484375
+      }
+    },
+    "cpu_percent": {
+      "noop": {
+        "python": 72.480008
+      },
+      "count_vpc": {
+        "python": 70.927042
+      },
+      "get_aws_inline_policies": {
+        "python": 70.179458
+      }
+    },
+    "peak_rss_mib": {
+      "noop": {
+        "python": 72.957031
+      },
+      "count_vpc": {
+        "python": 113.632812
+      },
+      "get_aws_inline_policies": {
+        "python": 83.449219
+      }
+    },
+    "avg_rss_mib": {
+      "noop": {
+        "python": 52.09409
+      },
+      "count_vpc": {
+        "python": 66.33425
+      },
+      "get_aws_inline_policies": {
+        "python": 60.453949
       }
     },
     "source": "simulator"
@@ -140,13 +448,57 @@
     "repeats": 5,
     "seconds": {
       "noop": {
-        "python": 1.115203
+        "python": 3.051823
       },
       "count_vpc": {
-        "python": 1.724683
+        "python": 3.81611
       },
       "get_aws_inline_policies": {
-        "python": 1.52294
+        "python": 3.579998
+      }
+    },
+    "cpu_seconds": {
+      "noop": {
+        "python": 1.984375
+      },
+      "count_vpc": {
+        "python": 2.796875
+      },
+      "get_aws_inline_policies": {
+        "python": 2.546875
+      }
+    },
+    "cpu_percent": {
+      "noop": {
+        "python": 66.607871
+      },
+      "count_vpc": {
+        "python": 73.291253
+      },
+      "get_aws_inline_policies": {
+        "python": 70.705349
+      }
+    },
+    "peak_rss_mib": {
+      "noop": {
+        "python": 73.0625
+      },
+      "count_vpc": {
+        "python": 113.683594
+      },
+      "get_aws_inline_policies": {
+        "python": 83.652344
+      }
+    },
+    "avg_rss_mib": {
+      "noop": {
+        "python": 51.673986
+      },
+      "count_vpc": {
+        "python": 66.816341
+      },
+      "get_aws_inline_policies": {
+        "python": 60.128541
       }
     },
     "source": "simulator"

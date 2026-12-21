@@ -8,7 +8,13 @@
     if (!root) return;
     const $ = selector => root.querySelector(selector);
     const modes = {python: "Python", rust: "Rust", mixed: "Rust + Python"};
-    const fmt = n => n == null ? "—" : n.toFixed(3) + "s";
+    const metrics = {
+      seconds: ["s", 3, "Elapsed time from CLI launch to exit."],
+      cpu_seconds: ["s", 3, "Total CPU time used by the CLI and its workers."],
+      cpu_percent: ["%", 1, "One fully used core is 100%. Multiple cores can exceed 100%."],
+      peak_rss_mib: [" MiB", 1, "Highest sampled resident memory across the CLI and its workers."],
+      avg_rss_mib: [" MiB", 1, "Time-weighted average resident memory across the CLI and its workers."]
+    };
     const plot = $("#plot");
     function node(tag, text, parent) {
       const e = document.createElement(tag);
@@ -17,12 +23,17 @@
       return e;
     }
     function draw(rows) {
-      const times = r => r.seconds[$("#task").value];
+      const metric = $("#metric");
+      const [unit, decimals, note] = metrics[metric.value];
+      const fmt = n => n == null ? "\u2014" : n.toFixed(decimals) + unit;
+      const times = r => r[metric.value]?.[$("#task").value] ?? {};
+      $("#metric-title").textContent = metric.selectedOptions[0].textContent + " (" + unit.trim() + ")";
+      $("#metric-note").textContent = note;
       const last = rows.at(-1);
       $("#latest").textContent = last.version + " · Measured " + last.date;
       $("#stats").replaceChildren();
       plot.replaceChildren();
-      const w = plot.clientWidth, max = Math.max(...rows.flatMap(r => Object.values(times(r)))) * 1.08;
+      const w = plot.clientWidth, max = Math.max(0.001, ...rows.flatMap(r => Object.values(times(r)))) * 1.08;
       const x = i => rows.length === 1 ? w / 2 : 47 + i * (w - 72) / (rows.length - 1);
       const y = n => 212 - 190 * n / max;
       function svg(tag, attrs, text = "") {
@@ -35,7 +46,7 @@
       for (let i=0; i<=4; i++) {
         const n = max*i/4;
         svg("line", {x1:47,x2:w-25,y1:y(n),y2:y(n),stroke:"var(--line)"});
-        svg("text", {x:0,y:y(n)+4,fill:"var(--muted)","font-size":11}, n.toFixed(max < 1 ? 3 : 2));
+        svg("text", {x:0,y:y(n)+4,fill:"var(--muted)","font-size":11}, n.toFixed(max < 1 ? 3 : max >= 100 ? 0 : 2));
       }
       rows.forEach((r,i) => {
         if (i === rows.length-1 || (rows.length-1-i) % Math.ceil(rows.length*75/w) === 0)
@@ -98,7 +109,14 @@
           throw new Error("Mismatched measurement source");
         $("#empty").hidden = true;
         $("#report").hidden = false;
-        const render = () => draw(rows.slice(-Number($("#range").value)));
+        const render = () => {
+          const visible = rows.slice(-Number($("#range").value));
+          for (const option of $("#metric").options)
+            option.disabled = !visible.some(row => row[option.value]);
+          if ($("#metric").selectedOptions[0].disabled) $("#metric").value = "seconds";
+          draw(visible);
+        };
+        $("#metric").onchange = render;
         $("#task").onchange = $("#range").onchange = render;
         observer = new ResizeObserver(render);
         observer.observe(plot);
