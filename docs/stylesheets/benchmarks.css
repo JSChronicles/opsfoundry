@@ -1,9 +1,9 @@
 .aws-bench {
   --line: var(--ops-line);
   --muted: var(--ops-muted);
-  --python: #80bcff;
+  --python: #4bdabe;
   --rust: #ff996a;
-  --mixed: #4bdabe;
+  --mixed: #80bcff;
   font-variant-numeric: tabular-nums;
 }
 .aws-bench [hidden] { display: none; }
